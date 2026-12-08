@@ -1,0 +1,47 @@
+{
+  "operation_id": "OP-1001",
+  "operation_type": "create_order",
+  "original_request_id": "REQ-1",
+  "retry_request_id": "REQ-2",
+  "events": [
+    {
+      "event_id": "E1",
+      "source": "client",
+      "request_id": "REQ-1",
+      "type": "request_sent",
+      "timestamp": "2026-12-04T10:00:00Z"
+    },
+    {
+      "event_id": "E2",
+      "source": "database",
+      "request_id": "REQ-1",
+      "type": "commit",
+      "timestamp": "2026-12-04T10:00:02Z",
+      "transaction_id": "TX-1",
+      "effect_id": "ORDER-101"
+    },
+    {
+      "event_id": "E3",
+      "source": "client",
+      "request_id": "REQ-1",
+      "type": "timeout",
+      "timestamp": "2026-12-04T10:00:03Z"
+    },
+    {
+      "event_id": "E4",
+      "source": "client",
+      "request_id": "REQ-2",
+      "type": "retry_sent",
+      "timestamp": "2026-12-04T10:00:04Z"
+    },
+    {
+      "event_id": "E5",
+      "source": "database",
+      "request_id": "REQ-2",
+      "type": "commit",
+      "timestamp": "2026-12-04T10:00:05Z",
+      "transaction_id": "TX-2",
+      "effect_id": "ORDER-102"
+    }
+  ]
+}

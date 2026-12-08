@@ -1,0 +1,74 @@
+chain_type: LANG_GRAPH_V2
+
+llms:
+  local_model:
+    llm_type: OPENAI
+    model_id: qwen3:4b
+    service_endpoint: http://localhost:11434/v1
+    api_key: ollama
+    project: local-helpdesk
+    kwargs:
+      temperature: 0.7
+      top_p: 0.8
+      seed: 42
+      timeout: 180
+      max_retries: 0
+      extra_body:
+        max_tokens: 1024
+        reasoning_effort: "none"
+
+prompts:
+  support_prompt:
+    prompt_type: ROLE_PROMPT
+    prompt_order:
+      - SYSTEM
+      - PLACEHOLDER
+
+    prompt_snippets:
+      SYSTEM: |
+        You are a Timeout-and-Retry Duplicate Operation Investigator. /no_think
+        If the user provides an operation ID, call investigate_operation
+        with that exact ID. If the ID is missing, ask for it.
+
+        For a general investigation, report both verdicts with supporting event IDs.
+        For a specific question, answer only what was asked in one or two sentences.
+        For a timing question, give the elapsed time and the two relevant event IDs.
+        Preserve UNKNOWN when evidence is incomplete.
+        If the tool returns NOT_FOUND, say no events were found.
+      PLACEHOLDER: "{messages}"
+
+lambdas:
+  investigate_operation:
+    name: investigate_operation
+    description: Investigate the original request and retry for an operation ID.
+    lambda_class: agent_pipeline.incident_tools.InvestigateOperation
+    lambda_schema:
+      members_annotations:
+        operation_id: str
+
+ 
+
+agents:
+  assistant:
+    agent_type: REACT
+    llm: local_model
+    prompt: support_prompt
+    tools:
+      - investigate_operation
+    state:
+      name: Messages
+      members_annotations:
+        messages: "typing.Annotated[list[langchain_core.messages.AnyMessage], langgraph.graph.message.add_messages]"
+
+graphs:
+  incident_graph:
+    primary:
+      start:
+        - assistant
+
+graph_states:
+  incident_graph:
+    primary:
+      name: Messages
+      members_annotations:
+        messages: "typing.Annotated[list[langchain_core.messages.AnyMessage], langgraph.graph.message.add_messages]"
